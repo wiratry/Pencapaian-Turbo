@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian & Bank Soal PAS IPS Kelas 9 Semester Ganjil 2026/2027</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation Bar -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand" onclick="QuizApp.navigateToDashboard()">
+                <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <div class="brand-text">
+                    <h1>PAS IPS Kelas 9</h1>
+                    <span class="sub">Tahun Pelajaran 2026/2027</span>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <div class="active-packet-badge" id="headerPacketBadge">
+                    <i class="fa-solid fa-layer-group"></i> <span id="headerPacketName">Paket Utama PAS</span>
+                </div>
+                
+                <!-- Quick Accessibility Tools -->
+                <button class="btn-icon" id="btnThemeToggle" title="Beralih Mode Gelap/Terang" onclick="QuizApp.toggleTheme()">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button class="btn-icon" id="btnFontSize" title="Ubah Ukuran Teks" onclick="QuizApp.toggleFontSize()">
+                    <i class="fa-solid fa-text-height"></i>
+                </button>
+
+                <!-- Kebab Menu (Titik Tiga) -->
+                <div class="kebab-wrapper">
+                    <button class="btn-icon btn-kebab" id="btnKebab" onclick="QuizApp.toggleKebabMenu(event)">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                    <div class="kebab-dropdown" id="kebabDropdown">
+                        <a href="#" onclick="QuizApp.navigateToDashboard()"><i class="fa-solid fa-house"></i> Landing Page / Dashboard</a>
+                        <a href="#" onclick="QuizApp.showPacketModal()"><i class="fa-solid fa-list-check"></i> Pilih Paket Soal</a>
+                        <a href="#" onclick="QuizApp.showKisiKisi()"><i class="fa-solid fa-book-open"></i> Kisi-Kisi PAS IPS 2026</a>
+                        <a href="#" onclick="QuizApp.showHistoryModal()"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Ujian Siswa</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" onclick="QuizApp.resetCurrentQuiz()"><i class="fa-solid fa-rotate-right"></i> Reset Ujian Ini</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container Layout -->
+    <main class="app-body">
+        
+        <!-- SECTION 1: DASHBOARD / LANDING PAGE -->
+        <section id="secDashboard" class="view-section active">
+            <div class="hero-card">
+                <div class="hero-content">
+                    <span class="hero-tag"><i class="fa-solid fa-certificate"></i> Ujian Sumatif Semester Ganjil</span>
+                    <h2>Penilaian Akhir Semester (PAS) IPS Kelas IX</h2>
+                    <p>Uji pemahaman Anda pada materi Perubahan Sosial, Globalisasi, Kearifan Lokal, Uang & Lembaga Keuangan, Interaksi Digital, hingga Literasi Finansial.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Form Data Siswa -->
+                <div class="panel-card form-panel">
+                    <div class="panel-header">
+                        <i class="fa-solid fa-user-pen"></i>
+                        <h3>Data Peserta Ujian</h3>
+                    </div>
+                    <form id="formStudent" onsubmit="QuizApp.startExam(event)">
+                        <div class="form-group">
+                            <label for="studentName"><i class="fa-regular fa-user"></i> Nama Lengkap</label>
+                            <input type="text" id="studentName" class="form-control" placeholder="Masukkan nama siswa..." required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentClass"><i class="fa-solid fa-school"></i> Kelas / Absen</label>
+                                <input type="text" id="studentClass" class="form-control" placeholder="Contoh: IX-A / 14" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="examMode"><i class="fa-solid fa-sliders"></i> Mode Pengerjaan</label>
+                                <select id="examMode" class="form-control">
+                                    <option value="exam">Mode Ujian (Dengan Timer & Rekap Akhir)</option>
+                                    <option value="practice">Mode Latihan (Pembahasan Instant)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="packet-select-preview" onclick="QuizApp.showPacketModal()">
+                            <div class="psp-info">
+                                <small>Paket Soal Terpilih:</small>
+                                <strong id="selectedPacketTitle">Paket Utama (40 PG + 5 Essay)</strong>
+                                <span class="badge-difficulty" id="selectedPacketBadge">Sesuai Kisi-Kisi PAS 2026</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+
+                        <button type="submit" class="btn-primary btn-block btn-lg">
+                            <i class="fa-solid fa-play"></i> Mulai Mengerjakan Ujian
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Stats & History Quick View -->
+                <div class="panel-card stats-panel">
+                    <div class="panel-header">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <h3>Statistik & Rekor Terakhir</h3>
+                    </div>
+                    <div id="quickStatsContainer">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-clipboard-question"></i>
+                            <p>Belum ada riwayat pengerjaan tes. Mulai tes pertama Anda!</p>
+                        </div>
+                    </div>
+                    <button class="btn-secondary btn-block mt-3" onclick="QuizApp.showHistoryModal()">
+                        <i class="fa-solid fa-history"></i> Lihat Semua Riwayat Tes Siswa
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: EXAM QUIZ WORKSPACE -->
+        <section id="secExam" class="view-section">
+            <div class="exam-header-bar">
+                <div class="exam-info">
+                    <span id="examPacketLabel" class="exam-packet-name">Paket Utama PAS</span>
+                    <span id="examQuestionCounter" class="question-counter">Soal 1 dari 45</span>
+                </div>
+                <div class="exam-timer-box" id="timerBox">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="timerDisplay">60:00</span>
+                </div>
+            </div>
+
+            <!-- Visual Progress Bar -->
+            <div class="progress-track">
+                <div class="progress-fill" id="examProgressBar"></div>
+            </div>
+
+            <div class="exam-body-layout">
+                <!-- Main Question Slide Viewport -->
+                <div class="question-viewport">
+                    <!-- Smooth Animated Slide Track Container -->
+                    <div class="question-slide-track" id="questionSlideTrack">
+                        <!-- Questions will be rendered dynamic via JS with smooth sliding animation -->
+                    </div>
+
+                    <!-- Slide Control Navigation Buttons -->
+                    <div class="question-footer-nav">
+                        <button class="btn-nav btn-prev" id="btnPrevQuestion" onclick="QuizApp.prevSlide()">
+                            <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                        </button>
+                        <button class="btn-doubt" id="btnDoubtToggle" onclick="QuizApp.toggleDoubtFlag()">
+                            <i class="fa-regular fa-bookmark"></i> Ragu-Ragu
+                        </button>
+                        <button class="btn-nav btn-next" id="btnNextQuestion" onclick="QuizApp.nextSlide()">
+                            Berikutnya <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button class="btn-finish" id="btnFinishExam" onclick="QuizApp.confirmFinishExam()" style="display: none;">
+                            <i class="fa-solid fa-paper-plane"></i> Selesai & Kirim
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question Grid Drawer / Sidebar -->
+                <aside class="question-drawer" id="questionDrawer">
+                    <div class="drawer-header">
+                        <h4><i class="fa-solid fa-grip"></i> Navigasi Soal</h4>
+                    </div>
+                    <div class="drawer-legend">
+                        <span class="legend-item"><i class="dot answered"></i> Terjawab</span>
+                        <span class="legend-item"><i class="dot doubt"></i> Ragu</span>
+                        <span class="legend-item"><i class="dot empty"></i> Belum</span>
+                    </div>
+                    <div class="question-number-grid" id="questionNumberGrid">
+                        <!-- Number Badges generated dynamically -->
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- SECTION 3: RESULT & SOCIAL MEDIA CARD SECTION -->
+        <section id="secResult" class="view-section">
+            <div class="result-wrapper">
+                
+                <!-- Unique Shareable Social Media Card -->
+                <div class="social-share-card" id="socialCertificateCard">
+                    <div class="card-bg-decoration"></div>
+                    <div class="card-header-badge">
+                        <i class="fa-solid fa-award"></i> HASIL UJIAN PAS IPS KELAS IX
+                    </div>
+                    
+                    <div class="card-user-info">
+                        <h2 id="resStudentName">Nama Siswa</h2>
+                        <p id="resStudentMeta">Kelas IX-A | SMP Negeri 2026</p>
+                    </div>
+
+                    <div class="card-score-box">
+                        <div class="score-circle">
+                            <span class="score-num" id="resFinalScore">0</span>
+                            <small>SKOR AKHIR</small>
+                        </div>
+                        <div class="badge-title-box">
+                            <span class="badge-label">JULUKAN UNIK:</span>
+                            <h3 id="resUniqueBadgeTitle">Master Strategis IPS</h3>
+                            <p id="resUniqueDescription">Analisis tajam pada materi modernisasi & literasi keuangan!</p>
+                        </div>
+                    </div>
+
+                    <div class="card-stats-grid">
+                        <div class="stat-mini">
+                            <i class="fa-solid fa-circle-check color-success"></i>
+                            <strong id="resCorrectCount">0</strong>
+                            <span>Benar</span>
+                        </div>
+                        <div class="stat-mini">
+                            <i class="fa-solid fa-circle-xmark color-danger"></i>
+                            <strong id="resWrongCount">0</strong>
+                            <span>Salah</span>
+                        </div>
+                        <div class="stat-mini">
+                            <i class="fa-solid fa-clock color-warning"></i>
+                            <strong id="resTimeUsed">0m 0s</strong>
+                            <span>Waktu</span>
+                        </div>
+                    </div>
+
+                    <div class="card-footer-tag">
+                        <span><i class="fa-solid fa-bolt"></i> PAS IPS 2026/2027</span>
+                        <span class="watermark">Verified Test Result</span>
+                    </div>
+                </div>
+
+                <!-- Action Toolbar for Share & Export -->
+                <div class="result-action-bar">
+                    <button class="btn-share-social" onclick="QuizApp.copyShareText()">
+                        <i class="fa-solid fa-copy"></i> Copy Text Status WA / IG
+                    </button>
+                    <button class="btn-share-image" onclick="QuizApp.downloadResultCard()">
+                        <i class="fa-solid fa-download"></i> Simpan / Cetak Kartu Hasil
+                    </button>
+                    <button class="btn-secondary" onclick="QuizApp.navigateToDashboard()">
+                        <i class="fa-solid fa-house"></i> Kembali ke Dashboard
+                    </button>
+                </div>
+
+                <!-- Detailed Analysis & Essay Answers Review -->
+                <div class="panel-card mt-4">
+                    <div class="panel-header">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <h3>Analisis Penguasaan Materi & Jawaban Essay</h3>
+                    </div>
+                    <div id="essayReviewList" class="essay-review-container">
+                        <!-- Essay Review Generated Dynamically -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: KISI-KISI PAS IPS 2026 -->
+    <div class="modal-overlay" id="modalKisiKisi">
+        <div class="modal-box modal-lg">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-book-open"></i> Kisi-Kisi PAS IPS Kelas 9 Ganjil 2026</h3>
+                <button class="btn-close" onclick="QuizApp.closeModal('modalKisiKisi')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table-kisi">
+                        <thead>
+                            <tr>
+                                <th>No. Soal</th>
+                                <th>Sub Materi</th>
+                                <th>Indikator Capaian</th>
+                                <th>Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1 – 5 (1 Essay)</td><td>Perubahan Sosial</td><td>Memahami bentuk, faktor penyebab, & dampak perubahan sosial.</td><td><span class="badge C1">C1-C3</span></td></tr>
+                            <tr><td>6 – 10 (1 Essay)</td><td>Modernisasi Indonesia</td><td>Memahami ciri & contoh modernisasi di era digital.</td><td><span class="badge C2">C1-C3</span></td></tr>
+                            <tr><td>11 – 15 (1 Essay)</td><td>Globalisasi</td><td>Dampak & jenis globalisasi di berbagai bidang.</td><td><span class="badge C2">C1-C3</span></td></tr>
+                            <tr><td>16 – 20</td><td>Kearifan Lokal</td><td>Ciri, fungsi, & pelestarian budaya lokal.</td><td><span class="badge C2">C2-C3</span></td></tr>
+                            <tr><td>21 – 25 (1 Essay)</td><td>Uang & Lembaga Keuangan</td><td>Sejarah, fungsi uang, Bank Sentral & Non-Bank.</td><td><span class="badge C3">C2-C3</span></td></tr>
+                            <tr><td>26 – 30</td><td>Interaksi Abad 21</td><td>Masyarakat digital & dampak konektivitas global.</td><td><span class="badge C4">C3-C4</span></td></tr>
+                            <tr><td>31 – 35</td><td>Transaksi Digital</td><td>E-Commerce, QRIS, E-Wallet, & Cryptocurrency.</td><td><span class="badge C3">C2-C3</span></td></tr>
+                            <tr><td>36 – 40 (1 Essay)</td><td>Literasi Finansial</td><td>Pengelolaan uang pribadi, skala prioritas, & pinjol.</td><td><span class="badge C4">C3-C4</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PILIH PAKET SOAL -->
+    <div class="modal-overlay" id="modalPacketSelect">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-layer-group"></i> Pilih Paket Soal</h3>
+                <button class="btn-close" onclick="QuizApp.closeModal('modalPacketSelect')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="packet-option-list" id="packetOptionList">
+                    <!-- Paket Options Populated via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: RIWAYAT UJIAN -->
+    <div class="modal-overlay" id="modalHistory">
+        <div class="modal-box modal-lg">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Tes Siswa</h3>
+                <button class="btn-close" onclick="QuizApp.closeModal('modalHistory')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="fullHistoryList"></div>
+                <button class="btn-danger-outline btn-sm mt-3" onclick="QuizApp.clearHistoryData()">
+                    <i class="fa-solid fa-trash"></i> Hapus Semua Riwayat Tes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modular Script Imports (Execution Order) -->
+    <script src="js/data-soal.js"></script>
+    <script src="js/storage-analytics.js"></script>
+    <script src="js/quiz-engine.js"></script>
+</body>
+</html>
